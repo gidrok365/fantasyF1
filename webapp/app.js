@@ -29,6 +29,7 @@ const state = {
   sort: "expected",
   fp: 0,
   open: null,
+  profile: "optimal",
 };
 
 const $ = (s) => document.querySelector(s);
@@ -49,14 +50,20 @@ const store = {
   key: "pitwall.settings.v1",
   load() {
     return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
       const fromLocal = () => {
-        try { resolve(JSON.parse(localStorage.getItem(this.key) || "null")); } catch { resolve(null); }
+        try { finish(JSON.parse(localStorage.getItem(this.key) || "null")); } catch { finish(null); }
       };
       if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) {
-        tg.CloudStorage.getItem(this.key, (err, val) => {
-          if (err || !val) return fromLocal();
-          try { resolve(JSON.parse(val)); } catch { fromLocal(); }
-        });
+        // Некоторые мобильные клиенты Telegram не вызывают колбэк — не ждём дольше 1.5 с
+        setTimeout(fromLocal, 1500);
+        try {
+          tg.CloudStorage.getItem(this.key, (err, val) => {
+            if (err || !val) return fromLocal();
+            try { finish(JSON.parse(val)); } catch { fromLocal(); }
+          });
+        } catch { fromLocal(); }
       } else fromLocal();
     });
   },
@@ -153,18 +160,29 @@ function renderLineup() {
   const r = state.result;
   const tower = $("#tower");
   if (!r) return;
+  const profiles = r.profiles || [];
+  const prof = profiles.find((p) => p.key === state.profile) || profiles[0] || null;
+  $("#profiles").innerHTML = profiles.map((p) =>
+    `<button type="button" role="radio" data-profile="${p.key}" aria-checked="${prof && p.key === prof.key}">${esc(p.name)}</button>`).join("");
+  $("#profile-desc").textContent = prof ? prof.desc : "";
   if (!r.lineups.length) {
     $("#summary").innerHTML = "";
     tower.innerHTML = `<p class="empty">Под эти условия состав не собирается. Проверьте бюджет и игроков с пометками «всегда брать» и «не брать».</p>`;
     $("#transfers").innerHTML = $("#alternatives").innerHTML = "";
     return;
   }
-  const lu = r.lineups[0];
+  const lu = prof ? prof.lineup : r.lineups[0];
+  const isBest = !prof || prof.key === "optimal";
   const unlimited = r.chip === "limitless";
   const left = r.budget - lu.cost;
   const note = [];
   if (r.chip !== "none") note.push(`Чип: ${CHIP_NAMES[r.chip]}.`);
   if (r.current) note.push(`Трансферов ${lu.transfers}, штраф ${lu.penalty ? "−" + lu.penalty : "0"}.`);
+  if (lu.std != null) note.push(`Обычно от ${fmt(lu.net - lu.std, 0)} до ${fmt(lu.net + lu.std, 0)} ${pts(lu.net + lu.std)}.`);
+  if (!isBest && r.lineups[0]) {
+    const diff = lu.net - r.lineups[0].net;
+    if (Math.abs(diff) >= 0.05) note.push(`К оптимальному: ${signed(diff)}.`);
+  }
   $("#summary").innerHTML = `
     <div class="summary-points">${fmt(lu.net)}<small>${pts(lu.net)} в прогнозе</small></div>
     <div class="summary-side"><b>${fmt(lu.cost)} $M</b><br>${unlimited ? "бюджет без лимита" : `остаток ${fmt(left)}`}</div>
@@ -175,8 +193,17 @@ function renderLineup() {
   html += lu.constructors.map((c, i) => rowHtml(state.byId[c.id], i + 1, 1)).join("");
   tower.innerHTML = html;
 
-  // трансферы
-  const tr = r.transfers;
+  // трансферы — к выбранному варианту
+  let tr = r.transfers;
+  if (r.current) {
+    const team = new Set(state.settings.team);
+    const ids = new Set([...lu.drivers, ...lu.constructors].map((x) => x.id));
+    tr = {
+      out: [...team].filter((id) => !ids.has(id)),
+      in: [...ids].filter((id) => !team.has(id)),
+      gain: lu.net - r.current.expected,
+    };
+  }
   if (tr) {
     let t = `<h2 class="h2">Трансферы</h2>`;
     if (!tr.in.length) {
@@ -200,8 +227,8 @@ function renderLineup() {
     $("#transfers").innerHTML = `<p class="warn">Это лучший состав с нуля. Отметьте свой состав во вкладке «Мой состав», чтобы получить трансферы.</p>`;
   }
 
-  // альтернативы
-  if (r.lineups.length > 1) {
+  // альтернативы (только для оптимального)
+  if (isBest && r.lineups.length > 1) {
     const alts = r.lineups.slice(1).map((l) => {
       const codes = [...l.drivers, ...l.constructors].map((x) => {
         const p = state.byId[x.id];
@@ -356,6 +383,7 @@ async function optimize(showToast) {
     lock: s.lock,
     exclude: s.exclude,
     top: 5,
+    profiles: true,
   };
   try {
     state.result = await api("/api/optimize", body);
@@ -383,6 +411,10 @@ function showTab(name) {
 }
 
 function bind() {
+  $("#profiles").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-profile]");
+    if (b) { state.profile = b.dataset.profile; haptic(); renderLineup(); }
+  });
   document.querySelector(".nav").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-tab]");
     if (b) { haptic(); showTab(b.dataset.tab); }
@@ -464,10 +496,12 @@ async function init() {
   }
   if (inTelegram) document.body.classList.add("tg");
   bind();
+  const dataP = api("/api/state");
+  dataP.catch(() => {});
   const saved = await store.load();
   if (saved) Object.assign(state.settings, saved);
   try {
-    state.data = await api("/api/state");
+    state.data = await dataP;
   } catch (e) {
     $("#gp-name").textContent = "Нет связи с сервером";
     $("#tower").innerHTML = `<p class="empty">${esc(e.message)}. Закройте и откройте приложение ещё раз.</p>`;

@@ -148,7 +148,7 @@ class Bot:
 
     def lineup_text(self) -> str:
         st = self.engine.state()
-        res = self.engine.optimize({})
+        res = self.engine.optimize({"profiles": True})
         by_id = {p["id"]: p for p in st["players"]}
         lu = res["lineups"][0]
         lines = [f"🏁 {st['gameday']['name']} — лучший состав (бюджет {res['budget']:.1f} $M)", ""]
@@ -159,7 +159,16 @@ class Bot:
         for c in lu["constructors"]:
             p = by_id[c["id"]]
             lines.append(f"{p['name']}  {p['price']:.1f}  → {p['expected']:.1f}")
-        lines += ["", f"Прогноз: {lu['expected']:.1f} очк., стоимость {lu['cost']:.1f} $M", "Свой состав и трансферы — в приложении."]
+        lines += ["", f"Прогноз: {lu['expected']:.1f} ± {lu['std']:.0f} очк., стоимость {lu['cost']:.1f} $M"]
+        # другие стратегии — коротко, одной строкой каждая
+        for pr in res.get("profiles", []):
+            if pr["key"] == "optimal":
+                continue
+            plu = pr["lineup"]
+            codes = [by_id[d["id"]]["code"] + (f"×{d['boost']}" if d["boost"] > 1 else "") for d in plu["drivers"]]
+            codes += [by_id[c["id"]]["name"] for c in plu["constructors"]]
+            lines += ["", f"{pr['name']}: {plu['expected']:.1f} ± {plu['std']:.0f} очк., {plu['cost']:.1f} $M", ", ".join(codes)]
+        lines += ["", "Свой состав и трансферы — в приложении."]
         return "\n".join(lines)
 
     def handle(self, upd: dict):

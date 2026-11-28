@@ -11,6 +11,14 @@ from .fantasy import FantasyData, Gameday, Player, current_gameday
 from .model import ModelConfig, Projection, project
 from .optimizer import CHIPS, Lineup, Rules, evaluate_team, optimize
 
+# Профили риска: score = прогноз − λ·σ. λ < 0 — ставка на потолок, λ > 0 — на стабильность.
+PROFILES = (
+    ("optimal", "Оптимальный", 0.0, "Максимум ожидаемых очков."),
+    ("risky", "Рискованный", -1.5, "Ставка на потолок: игроки с большим разбросом. В среднем меньше очков, но может выстрелить."),
+    ("careful", "Осторожный", 1.0, "Почти как оптимальный, но меньше провалов."),
+    ("safe", "Очень консервативный", 2.0, "Самые стабильные игроки: меньше очков в среднем, минимальный разброс."),
+)
+
 # цвета команд из официального конфига F1 Fantasy
 TEAM_COLORS = {
     "mercedes": "#00D7B6",
@@ -129,7 +137,10 @@ class Engine:
                 return 2
             return 1
 
+        # разброс состава: σ игроков складываются как независимые, DRS умножает σ
+        var = sum((boost(p) * p.std) ** 2 for p in lu.drivers) + sum(p.std**2 for p in lu.constructors)
         return {
+            "std": round(var**0.5, 1),
             "drivers": [{"id": p.player.id, "boost": boost(p)} for p in lu.drivers],
             "constructors": [{"id": p.player.id} for p in lu.constructors],
             "cost": round(lu.cost, 1),
@@ -226,6 +237,14 @@ class Engine:
             "current": self._lineup_json(current) if current else None,
             "teamValid": team_valid,
         }
+        if req.get("profiles"):
+            profiles = []
+            for key, name, lam, desc in PROFILES:
+                pcfg = ModelConfig(no_negative=cfg.no_negative, risk_aversion=lam)
+                res = optimize(projs, rules, pcfg, top_k=1)
+                if res:
+                    profiles.append({"key": key, "name": name, "desc": desc, "lineup": self._lineup_json(res[0])})
+            out["profiles"] = profiles
         if current and lineups:
             best = lineups[0]
             out["transfers"] = {
