@@ -1,5 +1,20 @@
 # Деплой бота и мини-приложения на VPS
 
+## Быстро: одна команда
+
+Зайдите на сервер по SSH и выполните:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gidrok365/fantasyF1/claude/festive-allen-85l8sz/deploy/install.sh | sudo bash
+```
+
+Скрипт поставит Docker, скачает приложение в `/opt/fantasyF1`, спросит токен бота (и проверит его),
+предложит бесплатный домен `<IP>.sslip.io`, откроет порты, запустит всё и выдаст ссылку на бота.
+Если репозиторий приватный — добавьте токен GitHub с правом чтения:
+`curl -fsSL -H "Authorization: token ghp_..." https://raw.githubusercontent.com/.../install.sh | sudo GH_TOKEN=ghp_... bash`.
+
+## Вручную
+
 Нужно: VPS с Ubuntu/Debian, открытые порты 80 и 443, Docker.
 
 ## 1. Бот
