@@ -217,3 +217,26 @@ def test_newcomer_shrinks_to_price_prior():
     projs = {p.player.code: p for p in project([*vets, rookie], _gd())}
     assert 0 < projs["NEW"].expected < 20  # подтянут к уровню цены
     assert any("мало данных" in n for n in projs["NEW"].notes)
+
+
+# ------------------------------------------------------------------ веб-приложение
+
+
+def test_check_init_data_accepts_valid_and_rejects_tampered():
+    import hashlib
+    import hmac
+    import json
+    import time
+    import urllib.parse
+
+    from f1fantasy.app import check_init_data
+
+    token = "123:ABC"
+    fields = {"auth_date": str(int(time.time())), "user": json.dumps({"id": 42, "first_name": "Test"})}
+    dcs = "\n".join(f"{k}={v}" for k, v in sorted(fields.items()))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    fields["hash"] = hmac.new(secret, dcs.encode(), hashlib.sha256).hexdigest()
+    good = urllib.parse.urlencode(fields)
+    assert check_init_data(good, token)["id"] == 42
+    assert check_init_data(good.replace("Test", "Evil"), token) is None
+    assert check_init_data(good, "999:OTHER") is None

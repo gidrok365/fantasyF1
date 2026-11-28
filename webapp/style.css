@@ -1,0 +1,365 @@
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-display: swap; src: url("fonts/fira-sans-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-display: swap; src: url("fonts/fira-sans-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; font-weight: 500; font-display: swap; src: url("fonts/fira-sans-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans"; font-weight: 500; font-display: swap; src: url("fonts/fira-sans-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; font-weight: 600; font-display: swap; src: url("fonts/fira-sans-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans"; font-weight: 600; font-display: swap; src: url("fonts/fira-sans-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans Extra Condensed"; font-weight: 500; font-display: swap; src: url("fonts/fira-sans-extra-condensed-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans Extra Condensed"; font-weight: 500; font-display: swap; src: url("fonts/fira-sans-extra-condensed-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans Extra Condensed"; font-weight: 600; font-display: swap; src: url("fonts/fira-sans-extra-condensed-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans Extra Condensed"; font-weight: 600; font-display: swap; src: url("fonts/fira-sans-extra-condensed-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans Extra Condensed"; font-weight: 700; font-display: swap; src: url("fonts/fira-sans-extra-condensed-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans Extra Condensed"; font-weight: 700; font-display: swap; src: url("fonts/fira-sans-extra-condensed-cyrillic-700-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+/* Пит-уолл: эстетика табло таймингов. Цвета секторов — язык F1: фиолетовый лучший, зелёный плюс, жёлтый минус. */
+:root {
+  --asphalt: #161b21;
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --surface-2: #e3e8ed;
+  --line: #d3dae1;
+  --text: #121820;
+  --muted: #5c6773;
+  --kerb: #d7263d;
+  --kerb-light: #ffffff;
+  --purple: #8b3dff;
+  --green: #12a150;
+  --yellow: #b88a00;
+  --radius-row: 4px;
+  --radius-ctl: 10px;
+  --font: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cond: "Fira Sans Extra Condensed", "Arial Narrow", system-ui, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #161b21;
+  --surface: #1e252d;
+  --surface-2: #27303a;
+  --line: #303a45;
+  --text: #edf1f5;
+  --muted: #8c98a5;
+  --purple: #b07cff;
+  --green: #2fd27a;
+  --yellow: #f5c518;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161b21;
+    --surface: #1e252d;
+    --surface-2: #27303a;
+    --line: #303a45;
+    --text: #edf1f5;
+    --muted: #8c98a5;
+    --purple: #b07cff;
+    --green: #2fd27a;
+    --yellow: #f5c518;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+  padding-bottom: calc(72px + var(--safe-bottom));
+  overflow-x: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- шапка */
+.hero {
+  background: var(--asphalt);
+  color: #edf1f5;
+  padding: 18px 16px 0;
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.hero h1 {
+  margin: 0;
+  font: 700 30px/1 var(--cond);
+  letter-spacing: -0.01em;
+}
+.hero-sub { margin: 6px 0 0; color: #8c98a5; font-size: 14px; }
+.clock { text-align: right; flex: none; }
+.clock-digits { display: block; font: 600 34px/1 var(--cond); letter-spacing: 0.01em; }
+.clock-label { display: block; font-size: 13px; color: #8c98a5; margin-top: 4px; }
+.clock.is-urgent .clock-digits { color: #ff5a6e; }
+
+/* поребрик: красно-белые полосы, заполняются по мере приближения дедлайна */
+.kerb {
+  margin: 16px -16px 0;
+  height: 10px;
+  background: #2a323c;
+  overflow: hidden;
+}
+.kerb-fill {
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(-45deg, var(--kerb) 0 14px, var(--kerb-light) 14px 28px);
+  transition: width 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-reduced-motion: reduce) { .kerb-fill { transition: none; } }
+
+main { padding: 16px; max-width: 640px; margin: 0 auto; }
+.panel { display: none; }
+.panel.is-active { display: block; }
+.h2 { font: 600 20px/1.2 var(--cond); margin: 26px 0 10px; }
+.lead { margin: 0 0 14px; color: var(--muted); max-width: 60ch; }
+
+/* ---------------------------------------------------------------- итог */
+.summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.summary-points { font: 700 56px/0.9 var(--cond); }
+.summary-points small { display: block; font: 400 15px/1.3 var(--font); color: var(--muted); margin-top: 6px; }
+.summary-side { text-align: right; color: var(--muted); font-size: 14px; }
+.summary-side b { color: var(--text); font-weight: 600; }
+.summary-note { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+
+/* ---------------------------------------------------------------- башня таймингов */
+.tower { display: flex; flex-direction: column; gap: 3px; }
+.tower-sep { font: 600 15px var(--cond); color: var(--muted); margin: 12px 0 4px; }
+.row {
+  display: grid;
+  grid-template-columns: 28px 5px 1fr auto auto;
+  align-items: center;
+  gap: 0 10px;
+  background: var(--surface);
+  border-radius: var(--radius-row);
+  padding: 10px 12px 10px 8px;
+  min-height: 56px;
+}
+.row-pos { font: 600 18px var(--cond); color: var(--muted); text-align: center; }
+.row-strip { width: 5px; align-self: stretch; border-radius: 2px; background: var(--team, var(--muted)); }
+.row-main { min-width: 0; }
+.row-code { font: 700 22px/1 var(--cond); letter-spacing: 0.02em; }
+.row-name { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-price { font-size: 14px; color: var(--muted); text-align: right; }
+.row-exp { font: 600 24px/1 var(--cond); min-width: 56px; text-align: right; }
+.row-exp.is-best { color: var(--purple); }
+.drs {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px 2px;
+  border-radius: 3px;
+  background: var(--green);
+  color: #0b1a10;
+  font: 700 13px/1.2 var(--cond);
+  vertical-align: 3px;
+}
+.drs.x3 { background: var(--purple); color: #fff; }
+
+.skeleton { height: 56px; border-radius: var(--radius-row); background: var(--surface); opacity: .6; }
+
+/* ---------------------------------------------------------------- трансферы и альтернативы */
+.block { margin-top: 22px; }
+.swap { display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center; gap: 6px; margin: 4px 0; }
+.swap-cell {
+  background: var(--surface);
+  border-radius: var(--radius-row);
+  padding: 8px 10px;
+  border-left: 4px solid var(--team, var(--muted));
+}
+.swap-cell b { font: 700 18px var(--cond); }
+.swap-cell span { color: var(--muted); font-size: 13px; margin-left: 6px; }
+.swap-arrow { text-align: center; color: var(--muted); }
+.gain { font: 600 18px var(--cond); margin-top: 8px; }
+.gain.up { color: var(--green); }
+.gain.flat { color: var(--muted); }
+
+.alt { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.alt:last-child { border-bottom: 0; }
+.alt-codes { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+.alt-code {
+  font: 600 14px/1 var(--cond);
+  padding: 4px 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--team, var(--muted));
+}
+.alt-pts { font: 600 20px var(--cond); }
+
+/* ---------------------------------------------------------------- мой состав */
+.counters { display: flex; gap: 16px; font: 600 18px var(--cond); }
+.counters .done { color: var(--green); }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.chip {
+  display: flex; flex-direction: column; align-items: flex-start;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-ctl);
+  padding: 8px 10px;
+  text-align: left;
+  min-height: 52px;
+  position: relative;
+  overflow: hidden;
+}
+.chip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--team, var(--muted)); }
+.chip b { font: 700 18px/1 var(--cond); }
+.chip span { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--team) 24%, var(--surface));
+  border-color: var(--team);
+  box-shadow: inset 0 0 0 1px var(--team);
+}
+.chip[aria-pressed="true"]::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--team);
+}
+.chip[aria-pressed="true"] span { color: var(--text); }
+.chip:disabled { opacity: .4; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.field input, select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  padding: 10px 12px;
+  font-size: 16px;
+  color: var(--text);
+  width: 100%;
+}
+.stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.stepper button { border: 0; background: none; width: 44px; height: 42px; font-size: 20px; }
+.stepper output { flex: 1; text-align: center; font: 600 20px var(--cond); color: var(--text); }
+
+.segmented { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: var(--radius-ctl); }
+.segmented.wrap { flex-wrap: wrap; }
+.segmented button {
+  flex: 1 1 auto;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.segmented button.is-on, .segmented button[aria-checked="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+.team-actions { display: flex; gap: 8px; margin-top: 24px; }
+.btn { border: 0; border-radius: var(--radius-ctl); padding: 13px 16px; font-weight: 600; }
+.btn.primary { flex: 1; background: var(--kerb); color: #fff; }
+.btn.ghost { background: none; color: var(--muted); padding-left: 0; }
+.tg .team-actions .btn.primary { display: none; } /* в Telegram — нативная главная кнопка */
+
+/* ---------------------------------------------------------------- игроки */
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar .segmented { flex: 1; }
+.toolbar select { width: auto; padding: 8px 10px; font-size: 14px; }
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.prow { background: var(--surface); border-radius: var(--radius-row); }
+.prow > button {
+  width: 100%;
+  border: 0;
+  background: none;
+  display: grid;
+  grid-template-columns: 26px 5px 52px 1fr 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 6px;
+  text-align: left;
+}
+.prow .row-code { font-size: 19px; }
+.bar { height: 8px; border-radius: 2px; background: var(--surface-2); position: relative; overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--team, var(--muted)); border-radius: 2px; }
+.prow-exp { font: 600 20px/1 var(--cond); text-align: right; }
+.prow-exp.is-best { color: var(--purple); }
+.prow-meta { font-size: 12px; color: var(--muted); }
+.flag-lock, .flag-excl { font: 600 12px var(--cond); padding: 0 4px; border-radius: 3px; margin-left: 4px; }
+.flag-lock { background: var(--green); color: #0b1a10; }
+.flag-excl { background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
+
+.detail { padding: 0 12px 12px 47px; display: none; }
+.prow.is-open .detail { display: block; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin: 0; }
+.stats div { display: flex; flex-direction: column; }
+.stats dt { font-size: 12px; color: var(--muted); }
+.stats dd { margin: 0; font: 600 18px var(--cond); }
+.pos { color: var(--green); }
+.neg { color: var(--yellow); }
+.notes { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.detail-actions { display: flex; gap: 6px; margin-top: 12px; }
+.detail-actions button {
+  border: 1px solid var(--line); background: none; border-radius: 8px; padding: 7px 10px; font-size: 13px;
+}
+.detail-actions button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* ---------------------------------------------------------------- уик-энд */
+.weather { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.wday { background: var(--surface); border-radius: var(--radius-row); padding: 12px; }
+.wday b { font: 600 15px var(--cond); color: var(--muted); display: block; }
+.wday .temp { font: 700 30px/1.1 var(--cond); }
+.wday .rain { font-size: 14px; }
+.wday .rain.wet { color: #3b8bff; font-weight: 600; }
+.sessions, .news, .fp { list-style: none; margin: 0; padding: 0; }
+.sessions li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.sessions li span:last-child { color: var(--muted); }
+.sessions li.is-lock span:first-child::after { content: " — дедлайн"; color: var(--kerb); font-size: 13px; }
+#fp-switch { margin-bottom: 8px; }
+.fp li { display: grid; grid-template-columns: 26px 5px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; }
+.fp .row-pos { font-size: 16px; }
+.fp .gap { color: var(--muted); font-size: 14px; }
+.fp li:first-child .gap { color: var(--purple); font-weight: 600; }
+.news li { border-bottom: 1px solid var(--line); }
+.news a { display: block; padding: 12px 0; color: inherit; text-decoration: none; }
+.news b { font-weight: 600; display: block; }
+.news p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag { font-size: 12px; padding: 1px 6px; border-radius: 3px; background: var(--surface-2); color: var(--muted); }
+.tag.t-pace-up { color: var(--green); }
+.tag.t-pace-down { color: var(--yellow); }
+.tag.t-alert { background: var(--kerb); color: #fff; }
+
+.empty { color: var(--muted); padding: 16px 0; }
+.warn { font-size: 13px; color: var(--muted); margin-top: 18px; }
+.method { font-size: 13px; color: var(--muted); margin-top: 26px; max-width: 62ch; }
+
+/* ---------------------------------------------------------------- навигация */
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: var(--safe-bottom);
+  z-index: 5;
+}
+.nav button {
+  border: 0; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav button.is-on { color: var(--text); }
+.nav button.is-on svg { stroke: var(--kerb); }
+
+.toast {
+  position: fixed; left: 16px; right: 16px; bottom: calc(80px + var(--safe-bottom));
+  background: var(--text); color: var(--bg);
+  border-radius: var(--radius-ctl); padding: 12px 14px; font-size: 14px;
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 6;
+}
+.toast.show { opacity: 1; transform: none; }
+
+@media (max-width: 360px) {
+  .hero h1 { font-size: 26px; }
+  .clock-digits { font-size: 28px; }
+  .summary-points { font-size: 46px; }
+  .fields { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Пит-уолл — F1 Fantasy</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="preload" href="fonts/fira-sans-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <header class="hero" id="hero">
+    <div class="hero-top">
+      <div>
+        <h1 id="gp-name">Загружаю этап…</h1>
+        <p class="hero-sub" id="gp-sub"></p>
+      </div>
+      <div class="clock" id="clock" aria-live="off">
+        <span class="clock-digits" id="clock-digits">--:--:--</span>
+        <span class="clock-label" id="clock-label">до дедлайна</span>
+      </div>
+    </div>
+    <div class="kerb" aria-hidden="true"><div class="kerb-fill" id="kerb-fill"></div></div>
+  </header>
+
+  <main>
+    <section class="panel is-active" id="tab-lineup" aria-labelledby="nav-lineup">
+      <div class="summary" id="summary"></div>
+      <div class="tower" id="tower"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <div id="transfers"></div>
+      <div id="alternatives"></div>
+    </section>
+
+    <section class="panel" id="tab-team" aria-labelledby="nav-team">
+      <p class="lead">Отметьте свой текущий состав — посчитаю, какие трансферы окупают штраф.</p>
+      <div class="counters" id="counters"></div>
+      <h2 class="h2">Гонщики</h2>
+      <div class="picker" id="pick-drivers"></div>
+      <h2 class="h2">Конструкторы</h2>
+      <div class="picker" id="pick-cons"></div>
+
+      <div class="fields">
+        <label class="field">
+          <span>Свободно в банке, $M</span>
+          <input type="number" inputmode="decimal" step="0.1" min="0" id="bank" placeholder="0.0">
+        </label>
+        <div class="field">
+          <span>Бесплатных трансферов</span>
+          <div class="stepper">
+            <button type="button" id="ft-minus" aria-label="Меньше">−</button>
+            <output id="ft-value">2</output>
+            <button type="button" id="ft-plus" aria-label="Больше">+</button>
+          </div>
+        </div>
+      </div>
+      <h2 class="h2">Чип на этот этап</h2>
+      <div class="segmented wrap" id="chips" role="radiogroup"></div>
+      <div class="team-actions">
+        <button type="button" class="btn ghost" id="clear-team">Очистить состав</button>
+        <button type="button" class="btn primary" id="run-team">Подобрать состав</button>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-players" aria-labelledby="nav-players">
+      <div class="toolbar">
+        <div class="segmented" id="kind-switch" role="tablist">
+          <button type="button" class="is-on" data-kind="driver">Гонщики</button>
+          <button type="button" data-kind="constructor">Конструкторы</button>
+        </div>
+        <select id="sort" aria-label="Сортировка">
+          <option value="expected">По прогнозу</option>
+          <option value="ppm">По очкам за $M</option>
+          <option value="price">По цене</option>
+        </select>
+      </div>
+      <ol class="board" id="board"></ol>
+    </section>
+
+    <section class="panel" id="tab-weekend" aria-labelledby="nav-weekend">
+      <div id="weather"></div>
+      <h2 class="h2">Расписание</h2>
+      <ul class="sessions" id="sessions"></ul>
+      <h2 class="h2">Практики</h2>
+      <div class="segmented" id="fp-switch"></div>
+      <ol class="fp" id="fp"></ol>
+      <h2 class="h2">Новости</h2>
+      <ul class="news" id="news"></ul>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Разделы">
+    <button type="button" class="is-on" id="nav-lineup" data-tab="lineup">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v17M5 5h11l-2 3.5L16 12H5"/></svg>Состав
+    </button>
+    <button type="button" id="nav-team" data-tab="team">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h7M4 17h9M17 14l2 2 4-4"/></svg>Мой состав
+    </button>
+    <button type="button" id="nav-players" data-tab="players">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Игроки
+    </button>
+    <button type="button" id="nav-weekend" data-tab="weekend">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Уик-энд
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
